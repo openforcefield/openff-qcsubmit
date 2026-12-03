@@ -18,8 +18,8 @@ defaults:
 jobs:
   test:
 
-    name: ${{ matrix.cfg.os }}, 🐍=${{ matrix.python-version }}, program=${{ matrix.cfg.conda-env }}, bleeding-edge=${{ matrix.bleeding-edge }}
-    runs-on: ${{ matrix.cfg.os }}
+    name: ${{ matrix.os }}, 🐍=${{ matrix.python-version }}, program=${{ matrix.conda-env }}, bleeding-edge=${{ matrix.bleeding-edge }}
+    runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
@@ -30,14 +30,12 @@ jobs:
         bleeding-edge:
           #- true
           - false
-        cfg:
-          - os: ubuntu-latest
-            conda-env: basic
-
-          - os: macOS-latest
-            conda-env: basic
-
-          - os: ubuntu-latest
+        os: ${{ fromJSON(github.event_name == 'schedule' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+        conda-env:
+          - basic
+          - psi4
+        exclude:
+          - os: macos-latest
             conda-env: psi4
 
     env:
@@ -50,7 +48,7 @@ jobs:
         uses: mamba-org/setup-micromamba@v3
 
         with:
-          environment-file: devtools/conda-envs/${{ matrix.cfg.conda-env }}.yaml
+          environment-file: devtools/conda-envs/${{ matrix.conda-env }}.yaml
           create-args: >-
             python=${{ matrix.python-version }}
 
