@@ -98,9 +98,16 @@ class GeometricProcedure(BaseModel):
     )
     enforce: float = Field(
         0.0,
+        ge=0.0,
+        allow_inf_nan=False,
         description="The threshold( in a.u / rad) to activate precise constraint satisfaction.",
     )
-    epsilon: float = Field(1e-5, description="Small eigenvalue threshold.")
+    epsilon: float = Field(
+        1e-5,
+        ge=0.0,
+        allow_inf_nan=False,
+        description="Small eigenvalue threshold.",
+    )
     reset: bool = Field(
         True, description="Reset the Hessian when the eigenvalues are under epsilon."
     )
@@ -113,11 +120,25 @@ class GeometricProcedure(BaseModel):
         description="Activate Molpro style convergence criteria (i.e.gradient and either energy or displacement, with different defaults).",
     )
     check: int = Field(
-        0, description="The interval for checking the coordinate system for changes."
+        0,
+        ge=0,
+        description="The interval for checking the coordinate system for changes.",
     )
-    trust: float = Field(0.1, description="Starting value of the trust radius.")
-    tmax: float = Field(0.3, description="Maximum value of trust radius.")
-    maxiter: int = Field(300, description="Maximum number of optimization cycles.")
+    trust: float = Field(
+        0.1,
+        gt=0.0,
+        allow_inf_nan=False,
+        description="Starting value of the trust radius.",
+    )
+    tmax: float = Field(
+        0.3,
+        gt=0.0,
+        allow_inf_nan=False,
+        description="Maximum value of trust radius.",
+    )
+    maxiter: int = Field(
+        300, gt=0, description="Maximum number of optimization cycles."
+    )
     convergence_set: Literal[
         "GAU",
         "NWCHEM_LOOSE",
